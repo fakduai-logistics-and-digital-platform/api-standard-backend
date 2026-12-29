@@ -243,3 +243,13 @@ source ~/.zshrc
 go install github.com/air-verse/air@latest
 ```
 -  close terminal and new teminal -> run air
+## Container runtime
+
+Set a private, randomly generated `JWT_SECRET` before startup. The public sample fallback has been removed.
+Set a new key if the previous default was ever used and reissue existing sessions.
+
+Build with `docker build -f Dockerfile.prod -t standard-api .` and run with
+`docker run --env-file .env.prod -p 1323:1323 standard-api`.
+Use `Dockerfile.dev` and `.env.dev` for development. Mount any required
+credentials read-only at `/app/credentials` with read access for user `app`.
+For REST Client requests, set `API_TOKEN` in the editor process environment.

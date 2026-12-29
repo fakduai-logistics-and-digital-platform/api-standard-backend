@@ -1,5 +1,5 @@
 @contentType = application/json
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJyb2xlX25hbWUiOiJBZG1pbmlzdHJhdG9yIiwiZXhwIjoxNzE0ODkzMzQ1fQ.dsGIIgQwreHMirWshKvzIVp-SW5Ku4Xk5JfA6l_3mIo
+@token = {{$processEnv API_TOKEN}}
 
 # User Create
 POST http://localhost:1323/user/create-user

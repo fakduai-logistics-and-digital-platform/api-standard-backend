@@ -7,6 +7,15 @@ servers:
   - url: http://localhost:1323
     description: Local server
 paths:
+  /ws:
+    get:
+      summary: Upgrade to WebSocket
+      description: Browser requests must use the same host or the configured frontend origin. Native clients may omit Origin.
+      responses:
+        '101':
+          description: Switching protocols
+        '403':
+          description: Origin not permitted
   /:
     get:
       summary: Health Check

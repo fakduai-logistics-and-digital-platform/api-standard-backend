@@ -4,6 +4,7 @@ import (
 	"fdlp-standard-api/internal/services"
 	"log"
 	"net/http"
+	"strings"
 
 	"github.com/gorilla/websocket"
 	"github.com/labstack/echo/v4"
@@ -22,8 +23,29 @@ func NewWebsocketHandler(services services.WebSocketService, upgrader websocket.
 	return &webSocketHandler{services: services, upgrader: upgrader}
 }
 
+func allowedWebSocketOrigin(r *http.Request) bool {
+	origins := r.Header.Values("Origin")
+	if len(origins) == 0 {
+		return true
+	}
+	if len(origins) != 1 {
+		return false
+	}
+	origin := origins[0]
+	return origin == "http://localhost:5173" ||
+		strings.EqualFold(origin, "https://"+r.Host) ||
+		(r.TLS == nil && strings.EqualFold(origin, "http://"+r.Host))
+}
+
 func (h *webSocketHandler) WebSocketInit(c echo.Context) error {
-	conn, err := h.upgrader.Upgrade(c.Response(), c.Request(), nil)
+	if !allowedWebSocketOrigin(c.Request()) {
+		return echo.NewHTTPError(http.StatusForbidden, "WebSocket origin not permitted")
+	}
+	upgrader := h.upgrader
+	if upgrader.CheckOrigin == nil {
+		upgrader.CheckOrigin = allowedWebSocketOrigin
+	}
+	conn, err := upgrader.Upgrade(c.Response(), c.Request(), nil)
 	if err != nil {
 		log.Printf("websocket upgrade error: %v", err)
 		return echo.NewHTTPError(http.StatusInternalServerError, "Could not upgrade to websocket")

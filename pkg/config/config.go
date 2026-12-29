@@ -46,7 +46,7 @@ func New() *Config {
 		RedisPort:     getEnv("REDIS_PORT", "6379"),
 		RedisPassword: getEnv("REDIS_PASSWORD", "redispassword"),
 		RedisDb:       getEnv("REDIS_DB", "0"),
-		JWTSecret:     getEnv("JWT_SECRET", "ABCD"),
+		JWTSecret:     os.Getenv("JWT_SECRET"),
 
 		// S3 Config
 		AWSRegion:          getEnv("AWS_REGION", "ap-southeast-1"),
