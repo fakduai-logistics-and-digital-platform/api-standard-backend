@@ -50,11 +50,7 @@ func newServer(cfg *config.Config, mongodb *db.MongoDB, redisClient *redis.Clien
 	e.Use(middlewares.RequestLogMiddleware(skipLogPaths))
 
 	// Websocket Config
-	var upgrader = websocket.Upgrader{
-		CheckOrigin: func(r *http.Request) bool {
-			return true // Adjust this to ensure a proper origin check
-		},
-	}
+	var upgrader websocket.Upgrader
 
 	var database *mongo.Database
 	if mongodb != nil {

@@ -13,7 +13,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 # Copy the source code into the container
 COPY . .
-COPY .env.dev /app/.env
+RUN mkdir -p static templates
 
 # Build the Go app
 RUN --mount=type=cache,target=/root/.cache/go-build \
@@ -22,7 +22,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 
 # Start a new stage from scratch using the alpine base image
 FROM alpine:3.22
-WORKDIR /root/
+WORKDIR /app
 
 # Set timezone to Asia/Bangkok
 ENV TZ=Asia/Bangkok
@@ -31,21 +31,19 @@ ENV TZ=Asia/Bangkok
 RUN apk add --no-cache libwebp-tools libpng libjpeg-turbo giflib tiff ffmpeg ca-certificates tzdata
 
 # Create the .bin/webp directory and link cwebp binary for go-webpbin
-RUN mkdir -p /root/.bin/webp && \
-    ln -s /usr/bin/cwebp /root/.bin/webp/cwebp
+RUN addgroup -S app && adduser -S -G app app && mkdir -p /home/app/.bin/webp && \
+    ln -s /usr/bin/cwebp /home/app/.bin/webp/cwebp
 
 # Copy the pre-built binary from the builder stage
 COPY --from=builder /app/api-standard-backend .
 
-# Copy the .env file, credentials, and swagger docs
-COPY --from=builder /app/.env .
-COPY --from=builder /app/credentials/ ./credentials/
 COPY --from=builder /app/docs/ ./docs/
-COPY --from=builder /app/static/ ./static/
+COPY --from=builder --chown=app:app /app/static/ ./static/
 COPY --from=builder /app/templates/ ./templates/
 
-# Expose port 8080 to the outside world
-EXPOSE 8080
+USER app
+EXPOSE 1323
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s CMD wget -Y off -q -O /dev/null http://127.0.0.1:1323/ || exit 1
 
 # Command to run the executable
 CMD ["./api-standard-backend"]

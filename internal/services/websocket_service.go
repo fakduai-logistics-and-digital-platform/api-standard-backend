@@ -1,7 +1,6 @@
 package services
 
 import (
-	"net/http"
 	"sync"
 
 	"github.com/gorilla/websocket"
@@ -16,13 +15,6 @@ type WebSocketService interface {
 type webSocketService struct {
 	clients map[*websocket.Conn]bool
 	lock    sync.Mutex
-}
-
-var upgrader = websocket.Upgrader{
-	CheckOrigin: func(r *http.Request) bool {
-		// Implement your origin checking logic here for production
-		return true
-	},
 }
 
 func NewWebSocketService() WebSocketService {

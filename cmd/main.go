@@ -24,6 +24,9 @@ func main() {
 
 	// Initialize configuration
 	cfg := config.New()
+	if cfg.JWTSecret == "" {
+		log.Fatal("JWT_SECRET must be set")
+	}
 
 	// Initialize Databases
 	mongodb := db.NewMongoDB(10)
