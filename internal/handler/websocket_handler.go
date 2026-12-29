@@ -38,13 +38,11 @@ func allowedWebSocketOrigin(r *http.Request) bool {
 }
 
 func (h *webSocketHandler) WebSocketInit(c echo.Context) error {
-	if !allowedWebSocketOrigin(c.Request()) {
+	upgrader := h.upgrader
+	if check := upgrader.CheckOrigin; check != nil && !check(c.Request()) {
 		return echo.NewHTTPError(http.StatusForbidden, "WebSocket origin not permitted")
 	}
-	upgrader := h.upgrader
-	if upgrader.CheckOrigin == nil {
-		upgrader.CheckOrigin = allowedWebSocketOrigin
-	}
+	upgrader.CheckOrigin = allowedWebSocketOrigin
 	conn, err := upgrader.Upgrade(c.Response(), c.Request(), nil)
 	if err != nil {
 		log.Printf("websocket upgrade error: %v", err)
